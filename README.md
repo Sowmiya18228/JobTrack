@@ -1,4 +1,4 @@
-# JobTrack 2.0 — Multi-user Job Application Tracker
+# JobTrack — Multi-user Job Application Tracker
 
 JobTrack helps job seekers organize applications, interview schedules and career progress. This upgraded version adds account registration, sign-in and private per-user application records while retaining the existing dashboard and pages.
 
