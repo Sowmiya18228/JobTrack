@@ -16,6 +16,7 @@ import {
   Save,
   ChevronRight,
   Menu,
+  LogOut,
 } from "lucide-react";
 
 const PROFILE_KEY = "jobtrack_profile_v1";
@@ -70,6 +71,8 @@ export default function Topbar({
   onMenu,
   onAdd,
   onSearch,
+  user,
+  onLogout,
 }) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
@@ -78,31 +81,38 @@ export default function Topbar({
   const [savedMessage, setSavedMessage] = useState("");
   const [searchText, setSearchText] = useState("");
 
+  const profileKey = user?.id ? `${PROFILE_KEY}_${user.id}` : PROFILE_KEY;
+  const settingsKey = user?.id ? `${SETTINGS_KEY}_${user.id}` : SETTINGS_KEY;
   const [profile, setProfile] = useState(() =>
-    readStorage(PROFILE_KEY, defaultProfile)
+    readStorage(profileKey, defaultProfile)
   );
 
   const [draftProfile, setDraftProfile] = useState(profile);
 
   const [settings, setSettings] = useState(() =>
-    readStorage(SETTINGS_KEY, defaultSettings)
+    readStorage(settingsKey, defaultSettings)
   );
 
   useEffect(() => {
-    try {
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-    } catch {
-      // Storage may be unavailable in private browsing.
-    }
-  }, [profile]);
+    if (!user) return;
+    setProfile((current) => ({ ...current, name: user.name || current.name, email: user.email || current.email }));
+  }, [user?.id, user?.name, user?.email]);
 
   useEffect(() => {
     try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      localStorage.setItem(profileKey, JSON.stringify(profile));
+    } catch {
+      // Storage may be unavailable in private browsing.
+    }
+  }, [profile, profileKey]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(settingsKey, JSON.stringify(settings));
     } catch {
       // Keep the app usable even if storage is unavailable.
     }
-  }, [settings]);
+  }, [settings, settingsKey]);
 
   const openModal = (name) => {
     setShowProfile(false);
@@ -163,7 +173,7 @@ export default function Topbar({
     }
   };
 
-  const displayName = profile.name || "Job Seeker";
+  const displayName = user?.name || profile.name || "Job Seeker";
   const initials = displayName
     .split(/\s+/)
     .filter(Boolean)
@@ -360,6 +370,15 @@ export default function Topbar({
                 >
                   <HelpCircle size={18} />
                   <span>Help &amp; Support</span>
+                  <ChevronRight size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="profile-menu-item"
+                  onClick={() => { setShowProfile(false); onLogout?.(); }}
+                >
+                  <LogOut size={18} />
+                  <span>Sign out</span>
                   <ChevronRight size={16} />
                 </button>
               </div>

@@ -2,8 +2,10 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const Application = require("../models/Application.cjs");
+const requireAuth = require("../middleware/auth.cjs");
 
 const router = express.Router();
+router.use(requireAuth);
 
 const allowedFields = [
   "company", "role", "location", "status", "priority",
@@ -15,7 +17,7 @@ const allowedFields = [
 // GET: Retrieve all applications
 router.get("/", async (req, res) => {
   try {
-    const applications = await Application.find()
+    const applications = await Application.find({ userId: req.user.id })
       .sort({ createdAt: -1 })
       .lean();
 
@@ -35,7 +37,7 @@ router.get("/:id", async (req, res) => {
       return res.status(400).json({ message: "Invalid application ID" });
     }
 
-    const item = await Application.findById(req.params.id).lean();
+    const item = await Application.findOne({ _id: req.params.id, userId: req.user.id }).lean();
 
     if (!item) {
       return res.status(404).json({ message: "Application not found" });
@@ -58,7 +60,7 @@ router.post("/", async (req, res) => {
       }
     }
 
-    const item = await Application.create(data);
+    const item = await Application.create({ ...data, userId: req.user.id });
 
     res.status(201).json({
       ...item.toObject(),
@@ -88,8 +90,8 @@ router.put("/:id", async (req, res) => {
       }
     }
 
-    const item = await Application.findByIdAndUpdate(
-      req.params.id,
+    const item = await Application.findOneAndUpdate(
+      { _id: req.params.id, userId: req.user.id },
       { $set: updates },
       { new: true, runValidators: true }
     );
@@ -115,7 +117,7 @@ router.delete("/:id", async (req, res) => {
       return res.status(400).json({ message: "Invalid application ID" });
     }
 
-    const item = await Application.findByIdAndDelete(req.params.id);
+    const item = await Application.findOneAndDelete({ _id: req.params.id, userId: req.user.id });
 
     if (!item) {
       return res.status(404).json({ message: "Application not found" });

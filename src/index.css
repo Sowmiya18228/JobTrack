@@ -43,3 +43,4 @@ a {
 #root {
   min-height: 100vh;
 }
+.auth-loading-screen{min-height:100vh;display:grid;place-items:center;background:#f3f6fc;color:#52617b;font:600 14px Inter,ui-sans-serif,system-ui,sans-serif;}

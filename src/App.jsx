@@ -9,6 +9,7 @@ import Analytics from "./components/Analytics";
 import Settings from "./components/Settings";
 import AddApplicationModal from "./components/AddApplicationModal";
 import Toast from "./components/Toast";
+import AuthScreen from "./components/AuthScreen";
 import "./App.css";
 
 // Local development uses localhost.
@@ -109,6 +110,7 @@ function normalizeApplications(data) {
 async function apiRequest(path, options = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
+    credentials: "include",
     headers: {
       ...(options.body ? { "Content-Type": "application/json" } : {}),
       ...options.headers,
@@ -134,6 +136,8 @@ async function apiRequest(path, options = {}) {
 
 function App() {
   const [applications, setApplications] = useState([]);
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [dataLoading, setDataLoading] = useState(true);
   const [apiError, setApiError] = useState("");
   const [activePage, setActivePage] = useState("Dashboard");
@@ -151,7 +155,17 @@ function App() {
     }
   });
 
-  // Load job applications from MongoDB through the backend API.
+  // Restore the signed-in account from the secure HttpOnly cookie.
+  useEffect(() => {
+    let cancelled = false;
+    apiRequest("/api/auth/me")
+      .then((data) => { if (!cancelled) setUser(data.user); })
+      .catch(() => { if (!cancelled) setUser(null); })
+      .finally(() => { if (!cancelled) setAuthLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  // Load only the signed-in user's applications from MongoDB.
   const loadFromServer = async () => {
     const data = await apiRequest("/api/applications");
     return normalizeApplications(data);
@@ -159,6 +173,12 @@ function App() {
 
   useEffect(() => {
     let cancelled = false;
+    if (!user) {
+      setApplications([]);
+      setDataLoading(false);
+      return () => { cancelled = true; };
+    }
+    setDataLoading(true);
 
     async function loadApplications() {
       try {
@@ -184,7 +204,21 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [user?.id]);
+
+  const handleAuthenticated = (account) => {
+    setUser(account);
+    setDataLoading(true);
+    setApiError("");
+  };
+
+  const handleLogout = async () => {
+    try { await apiRequest("/api/auth/logout", { method: "POST" }); }
+    catch (error) { console.error("Logout request failed:", error.message); }
+    setUser(null);
+    setApplications([]);
+    setActivePage("Dashboard");
+  };
 
   // Keep only the visual theme in LocalStorage.
   useEffect(() => {
@@ -450,6 +484,11 @@ function App() {
     }
   };
 
+  if (authLoading) {
+    return <div className="auth-loading-screen">Loading your JobTrack account...</div>;
+  }
+  if (!user) return <AuthScreen onAuthenticated={handleAuthenticated} />;
+
   return (
     <div className={`app-shell ${darkMode ? "dark" : ""}`}>
       <Sidebar
@@ -470,6 +509,8 @@ function App() {
           setDarkMode={setDarkMode}
           onMenu={() => setMobileSidebar((v) => !v)}
           onAdd={openAddModal}
+          user={user}
+          onLogout={handleLogout}
         />
 
         <div className="page-transition" key={activePage}>
