@@ -1,87 +1,201 @@
-# JobTrack — Multi-user Job Application Tracker
+# JobTrack – Smart Job Application Tracker
 
-JobTrack helps job seekers organize applications, interview schedules and career progress. This upgraded version adds account registration, sign-in and private per-user application records while retaining the existing dashboard and pages.
+A full-stack web application that helps job seekers organize, track, and manage their job applications in one place.
 
-## Features
+JobTrack provides a personalized dashboard where users can manage their applications, monitor interview progress, and track their job search journey. Each user has a private account, ensuring their application data remains separate from other users.
 
-- Account registration, sign-in and sign-out
-- Passwords hashed with Node.js `scrypt`
-- JWT session in an HttpOnly cookie (not exposed to frontend JavaScript)
-- Per-account application ownership enforced by the backend
-- Add, view, update and delete job applications
-- Dashboard, interviews, analytics, search/filter and settings
-- Responsive interface with animated sign-in experience and existing theme support
+## 🚀 Live Demo
 
-## Stack
+**Live Application:** [https://job-track-lemon.vercel.app/]
 
-- Frontend: React, Vite, JavaScript, CSS, Lucide React
-- Backend: Node.js, Express, REST API
-- Database: MongoDB Atlas, Mongoose
-- Authentication: JWT (HMAC-SHA256), HttpOnly cookie, Node.js scrypt password hashing
+**GitHub Repository:** https://github.com/Sowmiya18228/JobTrack
 
-## Project setup
+## ✨ Features
 
-Requirements: Node.js 20.19+ or 22.12+, npm, and a MongoDB Atlas database.
+### 🔐 Authentication & Security
+- User registration and login
+- Secure password hashing using bcrypt
+- JWT-based authentication
+- Protected application routes
+- User-specific application data
+- Secure HTTP-only cookie-based authentication
 
-1. Open a terminal in the project root.
-2. Install packages:
+### 📊 Dashboard
+- Personalized dashboard for each user
+- Overview of job application activities
+- Track application statistics
+- Monitor job search progress
 
-   ```bash
-   npm install
-   ```
+### 💼 Application Management
+- Add new job applications
+- View all saved applications
+- Edit application details
+- Update application statuses
+- Delete applications
+- Organize job application information
 
-3. Copy `.env.example` to `.env`.
-4. Edit `.env` and set your MongoDB connection string and a long random `JWT_SECRET` (at least 32 characters).
-5. Start the backend in terminal 1:
+### 📅 Interview Tracking
+- Manage interview-related information
+- Track interview progress
+- Keep important interview details organized
 
-   ```bash
-   npm run server
-   ```
+### 📈 Analytics
+- Visualize job application progress
+- Analyze application statuses
+- Monitor job search activities
 
-6. Start the frontend in terminal 2:
+### ⚙️ User Experience
+- Responsive user interface
+- Dark mode support
+- Modern dashboard design
+- Easy-to-use navigation
 
-   ```bash
-   npm run dev
-   ```
+## 🛠️ Tech Stack
 
-7. Open the Vite URL (normally `http://localhost:5173`) and create your account.
+| Category | Technologies |
+|---|---|
+| Frontend | React.js, Vite |
+| Styling | CSS |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas, Mongoose |
+| Authentication | JWT, bcrypt |
+| Icons | Lucide React |
+| Deployment | Vercel, Render |
+| Version Control | Git, GitHub |
 
-Health check: `http://localhost:5000/api/health`.
+## 🏗️ Project Architecture
 
-## Existing MongoDB data migration
-
-The old single-user API did not attach an owner to application records. The upgraded API deliberately does not expose ownerless records to any account. If your old MongoDB database already contains your applications, first create/sign in to your own JobTrack account, then run this one-time migration from the project root:
-
-```bash
-# Windows PowerShell
-$env:TARGET_EMAIL="your-account-email@example.com"
-npm run migrate:legacy
+```text
+JobTrack/
+│
+├── src/
+│   ├── components/
+│   ├── App.jsx
+│   └── index.css
+│
+├── middleware/
+│   └── auth.cjs
+│
+├── models/
+│   ├── Application.cjs
+│   └── User.cjs
+│
+├── routes/
+│   ├── auth.cjs
+│   └── applications.cjs
+│
+├── scripts/
+│   └── migrate-legacy-applications.cjs
+│
+├── server.cjs
+├── package.json
+├── .gitignore
+└── README.md
 ```
 
-This assigns only records that do not yet have a `userId` to the account matching `TARGET_EMAIL`. Do not run this if the legacy records should belong to different people. Take a MongoDB backup first.
+## ⚙️ Installation and Setup
 
-## Environment variables
+Follow these steps to run JobTrack locally.
 
-- `MONGODB_URI`: MongoDB connection string
-- `JWT_SECRET`: random secret, at least 32 characters
-- `PORT`: backend port (default 5000)
-- `FRONTEND_URL`: allowed frontend origin; multiple comma-separated origins are supported
-- `NODE_ENV`: set to `production` on the deployed backend
-- `VITE_API_URL`: frontend build-time API base URL; leave unset locally
+### 1. Clone the Repository
 
-## Deployment notes
+```bash
+git clone https://github.com/Sowmiya18228/JobTrack.git
+```
 
-- Deploy the backend and frontend separately (for example Render and Vercel).
-- Set `MONGODB_URI`, `JWT_SECRET`, `FRONTEND_URL` and `NODE_ENV=production` in the backend host.
-- Set `VITE_API_URL` to the deployed backend base URL when building the frontend.
-- `FRONTEND_URL` must exactly match the deployed frontend origin, including `https://` and any custom domain.
-- Production authentication cookies require HTTPS. Since frontend and backend are typically on different origins, the app uses credentialed CORS and `SameSite=None; Secure` cookies in production.
-- Redeploy the frontend after changing `VITE_API_URL`.
+### 2. Navigate to the Project Folder
 
-## Security notes
+```bash
+cd JobTrack
+```
 
-Application endpoints require a valid signed-in account. Every read/update/delete query is scoped by the authenticated `userId`; the server ignores any `userId` sent by the browser. Never commit `.env`, database credentials or JWT secrets. Use HTTPS in production and keep dependencies updated.
+### 3. Install Dependencies
 
-## Original project preservation
+```bash
+npm install
+```
 
-The original dashboard components and application fields have been retained. The existing MongoDB application records are not deleted by this upgrade; ownerless records require the explicit migration described above before they appear in an account.
+### 4. Configure Environment Variables
+
+Create a `.env` file in the project root directory.
+
+Add the following variables:
+
+```env
+PORT=5000
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_secret_key
+FRONTEND_URL=http://localhost:5173
+```
+
+Replace the placeholder values with your own configuration.
+
+**Important:** Never share your `.env` file or upload it to GitHub.
+
+### 5. Start the Backend Server
+
+```bash
+npm run server
+```
+
+The backend API will run on:
+
+```text
+http://localhost:5000
+```
+
+### 6. Start the Frontend
+
+Open another terminal and run:
+
+```bash
+npm run dev
+```
+
+Open the local application in your browser:
+
+```text
+http://localhost:5173
+```
+
+## 🔒 Data Privacy
+
+JobTrack is designed as a multi-user application.
+
+- Each user has an individual account.
+- Passwords are hashed before storage.
+- Authentication is handled using JWT.
+- Protected backend routes verify user authentication.
+- Application records are associated with their respective user IDs.
+- Users can access and manage only their own applications.
+
+## ☁️ Deployment
+
+JobTrack is deployed using:
+
+- **Frontend:** Vercel
+- **Backend:** Render
+- **Database:** MongoDB Atlas
+
+The application uses environment variables to manage deployment configuration and sensitive credentials.
+
+## 🎯 Project Objective
+
+The main objective of JobTrack is to simplify the job search process by providing a centralized platform for managing job applications and tracking career opportunities.
+
+Instead of maintaining application details manually, users can organize their job search activities through a single dashboard.
+
+## 🔮 Future Enhancements
+
+- Job portal integration
+- Automated job application reminders
+- Resume management
+- Email notifications
+- Advanced job search analytics
+- AI-powered job recommendations
+
+## 👩‍💻 Developer
+
+**Sowmiya N**
+
+B.Tech – Artificial Intelligence and Data Science
